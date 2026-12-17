@@ -1,0 +1,55 @@
+#!/bin/sh
+# Remove ood-sidebar from an Open OnDemand web node. Run as root.
+#   bin/uninstall [--config-root DIR] [--public-root DIR] [--force] [--dry-run]
+# Defaults: --config-root /etc/ood/config   --public-root /var/www/ood/public
+# Removes plugins/ood-sidebar under the config root and ood-sidebar under the
+# public root. Exit codes: 0 done, 1 refused, 2 usage.
+set -eu
+CONFIG_ROOT=/etc/ood/config
+PUBLIC_ROOT=/var/www/ood/public
+DRY=
+FORCE=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --config-root|--public-root)
+      case "${2:-}" in ''|-*) echo "uninstall: $1 needs a directory" >&2; exit 2 ;; esac
+      if [ "$1" = --config-root ]; then CONFIG_ROOT=$2; else PUBLIC_ROOT=$2; fi; shift 2 ;;
+    --dry-run) DRY=1; shift ;;
+    --force) FORCE=1; shift ;;
+    -h|--help) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "uninstall: unknown option $1" >&2; exit 2 ;;
+  esac
+done
+PLUGIN=$CONFIG_ROOT/plugins/ood-sidebar
+ASSETS=$PUBLIC_ROOT/ood-sidebar
+run() { if [ -n "$DRY" ]; then echo "would run: $*"; else "$@"; fi; }
+refuse() { echo "uninstall: $*" >&2; exit 1; }
+
+if [ -z "$DRY" ] && [ "$(id -u)" -ne 0 ]; then refuse "run as root"; fi
+for dir in "$CONFIG_ROOT" "$PUBLIC_ROOT"; do
+  [ -d "$dir" ] || refuse "$dir does not exist; pass --config-root / --public-root"
+done
+if [ ! -e "$PLUGIN" ] && [ ! -e "$ASSETS" ]; then
+  echo "ood-sidebar is not installed under $CONFIG_ROOT and $PUBLIC_ROOT; nothing to remove."
+  exit 0
+fi
+if [ -e "$PLUGIN" ] && [ ! -f "$PLUGIN/lib/ood_sidebar.rb" ] && [ -z "$FORCE" ]; then
+  refuse "$PLUGIN is not ood-sidebar. Pass --force to remove it anyway."
+fi
+if [ -e "$ASSETS" ] && [ ! -f "$ASSETS/ood-sidebar.js" ] && [ -z "$FORCE" ]; then
+  refuse "$ASSETS is not ood-sidebar. Pass --force to remove it anyway."
+fi
+run rm -rf "$PLUGIN" "$ASSETS"
+# Leave no empty plugins directory behind (rmdir refuses if other plugins remain).
+if [ -z "$DRY" ]; then rmdir "$CONFIG_ROOT/plugins" 2>/dev/null || true; fi
+cat <<MSG
+ood-sidebar ${DRY:+would be }removed.
+A dashboard that is still running keeps drawing the sidebar, without its
+stylesheet, until it restarts:
+  - each user: Help > Restart Web Server
+  - /opt/ood/nginx_stage/sbin/nginx_stage nginx_clean --force
+    restarts everyone's now, which interrupts open shells and file transfers.
+If you added $CONFIG_ROOT/ondemand.d/ood_sidebar.yml, remove it too.
+Each user's saved choice (ood_sidebar_layout in their settings file) is left
+in place; it does nothing without the plugin.
+MSG

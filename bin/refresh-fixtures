@@ -1,0 +1,9 @@
+#!/bin/sh
+# Export the host layout from an Open OnDemand checkout for each ref, as test data.
+#   bin/refresh-fixtures /path/to/ondemand v4.2.0 v4.2.2 v4.2.6 master
+set -e
+SRC=$1; shift
+OUT=$(cd "$(dirname "$0")/.." && pwd)/test/fixtures/layouts
+for ref in "$@"; do
+  git -C "$SRC" show "$ref:apps/dashboard/app/views/layouts/application.html.erb" > "$OUT/$ref.erb"
+done

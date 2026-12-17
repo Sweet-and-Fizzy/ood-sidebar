@@ -1,0 +1,5 @@
+Test data only. Each file is apps/dashboard/app/views/layouts/application.html.erb
+from Open OnDemand (https://github.com/OSC/ondemand, MIT licence) at the ref in
+its file name; pr5480 is the open dark-mode pull request at 4f7e7f46c. They are
+used to check that the plugin recognises each version's layout. They are not
+installed. Refresh with bin/refresh-fixtures.

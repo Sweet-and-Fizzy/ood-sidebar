@@ -1,0 +1,24 @@
+<%#
+locals:
+title - required - text for the link
+url - required - link url string
+subtitle - optional - second line that tells apart links sharing a title
+icon_uri - optional, default "fas://cog"
+new_tab - optional, default false
+data - optional, data parameter for the link_to helper
+%>
+<% subtitle = local_assigns[:subtitle].presence %>
+<li>
+<%=
+  link_to(
+    url.to_s,
+    title: [title, subtitle].compact.join(' '),
+    target: local_assigns.fetch(:new_tab, false) ? '_blank' : nil,
+    rel: local_assigns.fetch(:new_tab, false) ? 'noopener' : nil,
+    aria: { current: ('page' if ood_sidebar_current?(url)) },
+    data: local_assigns.fetch(:data, nil)
+  ) do
+%>
+  <%= icon_tag(local_assigns[:icon_uri].to_s.blank? ? URI('fas://cog') : icon_uri, classes: ['ws-icon']) %><span class="ws-label"><%= title %><% if subtitle %> <small class="ws-sub"><%= subtitle %></small><% end %></span>
+<% end %>
+</li>

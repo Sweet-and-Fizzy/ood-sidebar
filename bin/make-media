@@ -1,0 +1,11 @@
+#!/bin/sh
+# Rebuild the README's screenshots and tour from the local test container.
+# docs/dark.png is not rebuilt here: it was taken by hand on a dark-mode host.
+# Needs the end-to-end test set-up (see test/e2e) and ffmpeg.
+set -eu
+cd "$(dirname "$0")/.."
+test/e2e/run tour.mjs
+ffmpeg -y -v error -i test/e2e/shots/tour.webm \
+  -vf "fps=10,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" \
+  docs/tour.gif
+ls -l docs/tour.gif docs/*.png

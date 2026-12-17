@@ -1,0 +1,94 @@
+#!/bin/sh
+# Install or upgrade ood-sidebar on an Open OnDemand web node. Run as root.
+#   bin/install [--config-root DIR] [--public-root DIR] [--force] [--dry-run]
+# Defaults: --config-root /etc/ood/config   --public-root /var/www/ood/public
+# It replaces two directories, plugins/ood-sidebar under the config root and
+# ood-sidebar under the public root, and makes the plugins directory readable.
+# The new copy is built beside the old one and swapped in, so a failure part
+# way leaves the old copy in place. Exit codes: 0 done, 1 refused, 2 usage.
+set -eu
+# Users' dashboards must be able to read what is installed, whatever root's umask is.
+umask 022
+CONFIG_ROOT=/etc/ood/config
+PUBLIC_ROOT=/var/www/ood/public
+DRY=
+FORCE=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --config-root|--public-root)
+      case "${2:-}" in ''|-*) echo "install: $1 needs a directory" >&2; exit 2 ;; esac
+      if [ "$1" = --config-root ]; then CONFIG_ROOT=$2; else PUBLIC_ROOT=$2; fi; shift 2 ;;
+    --dry-run) DRY=1; shift ;;
+    --force) FORCE=1; shift ;;
+    -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "install: unknown option $1" >&2; exit 2 ;;
+  esac
+done
+HERE=$(cd -P "$(dirname "$0")/.." && pwd -P)
+PLUGIN=$CONFIG_ROOT/plugins/ood-sidebar
+ASSETS=$PUBLIC_ROOT/ood-sidebar
+# Staged outside plugins/: Open OnDemand loads every directory it finds there.
+PLUGIN_NEW=$CONFIG_ROOT/.ood-sidebar.new.$$
+ASSETS_NEW=$PUBLIC_ROOT/.ood-sidebar.new.$$
+
+run() { if [ -n "$DRY" ]; then echo "would run: $*"; else "$@"; fi; }
+refuse() { echo "install: $*" >&2; exit 1; }
+
+# Check everything before anything is changed.
+for f in plugin/initializers/ood_sidebar.rb plugin/lib/ood_sidebar.rb public/ood-sidebar.css public/ood-sidebar.js VERSION; do
+  [ -f "$HERE/$f" ] || refuse "$HERE/$f is missing. Run bin/install from a complete copy of ood-sidebar (not through a link to the script)."
+done
+if [ -z "$DRY" ] && [ "$(id -u)" -ne 0 ]; then
+  refuse "run as root. Open OnDemand only loads plugin files owned by root."
+fi
+for dir in "$CONFIG_ROOT" "$PUBLIC_ROOT"; do
+  [ -d "$dir" ] || refuse "$dir does not exist; pass --config-root / --public-root"
+done
+case "$HERE/" in
+  "$PLUGIN"/*|"$ASSETS"/*) refuse "this copy of ood-sidebar is inside $PLUGIN or $ASSETS, which the install replaces. Clone it somewhere else." ;;
+esac
+# Only replace a directory that is this plugin.
+if [ -e "$PLUGIN" ] && [ ! -f "$PLUGIN/lib/ood_sidebar.rb" ] && [ -z "$FORCE" ]; then
+  refuse "$PLUGIN exists and is not ood-sidebar. Move it away, or pass --force to replace it."
+fi
+if [ -e "$ASSETS" ] && [ ! -f "$ASSETS/ood-sidebar.js" ] && [ -z "$FORCE" ]; then
+  refuse "$ASSETS exists and is not ood-sidebar. Move it away, or pass --force to replace it."
+fi
+[ -n "$DRY" ] && { [ -e "$PLUGIN" ] && echo "would replace: $PLUGIN"; [ -e "$ASSETS" ] && echo "would replace: $ASSETS"; }
+
+cleanup() { rm -rf "$PLUGIN_NEW" "$ASSETS_NEW"; }
+trap cleanup EXIT
+run cp -R "$HERE/plugin" "$PLUGIN_NEW"
+run cp -R "$HERE/public" "$ASSETS_NEW"
+run chown -R 0:0 "$PLUGIN_NEW" "$ASSETS_NEW"
+run chmod -R u+rwX,go+rX,go-w "$PLUGIN_NEW" "$ASSETS_NEW"
+run mkdir -p "$CONFIG_ROOT/plugins"
+# Open OnDemand lists this directory when every dashboard starts, and fails if it cannot.
+run chmod 755 "$CONFIG_ROOT/plugins"
+# The new copies are complete; swap them in.
+run rm -rf "$PLUGIN" "$ASSETS"
+run mv "$PLUGIN_NEW" "$PLUGIN"
+run mv "$ASSETS_NEW" "$ASSETS"
+
+cat <<MSG
+ood-sidebar $(cat "$HERE/VERSION") ${DRY:+would be }installed:
+  $PLUGIN
+  $ASSETS
+Next:
+  1. Optional site settings: copy $HERE/config/ood_sidebar.yml.example to
+     $CONFIG_ROOT/ondemand.d/ood_sidebar.yml (owned by root) and edit it.
+     Without it the classic top bar stays the default and each user can switch.
+  2. A dashboard picks the plugin up when that user's web server next starts.
+     - Each user can do it themselves: Help > Restart Web Server.
+     - /opt/ood/nginx_stage/sbin/nginx_stage nginx_clean
+       restarts only the dashboards of users with no browser connected.
+     - Adding --force restarts everyone's, which interrupts open shells and
+       running file transfers; use a maintenance window.
+     After an upgrade, a dashboard that has not restarted keeps the old page
+     markup with the new stylesheet.
+  3. To confirm: sign in as a test user, open <dashboard>/settings/layout,
+     and look for "ood-sidebar: $(cat "$HERE/VERSION") ready" in
+     /var/log/ondemand-nginx/<user>/error.log
+  4. Users choose their layout at <dashboard>/settings/layout, for example
+     https://ondemand.example.edu/pun/sys/dashboard/settings/layout
+MSG

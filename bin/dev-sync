@@ -1,0 +1,13 @@
+#!/bin/sh
+# Copy the plugin into the local test container, root-owned, and restart the PUN.
+#   bin/dev-sync [--no-restart]
+set -e
+C=${OOD_SIDEBAR_CONTAINER:-ood-sidebar-42}
+HERE=$(cd "$(dirname "$0")/.." && pwd)
+P=/etc/ood/config/plugins/ood-sidebar
+W=/var/www/ood/public/ood-sidebar
+docker exec "$C" sh -c "rm -rf $P $W && mkdir -p /etc/ood/config/plugins"
+docker cp "$HERE/plugin" "$C:$P"
+docker cp "$HERE/public" "$C:$W"
+docker exec "$C" sh -c "chown -R root:root $P $W && chmod -R a+rX $P $W"
+[ "$1" = "--no-restart" ] || docker exec "$C" sh -c "/opt/ood/nginx_stage/sbin/nginx_stage nginx_clean -f >/dev/null 2>&1 || true"

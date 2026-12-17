@@ -1,0 +1,12 @@
+#!/bin/sh
+# Run one end-to-end script against the local test container.
+#   test/e2e/run mechanism.mjs
+# Login details are read from the container's own demo config and never printed.
+cd "$(dirname "$0")" || exit 1
+# Machine-specific settings (OOD_SRC, NODE_MODULES_FROM, AXE_FROM), not committed.
+[ -f .env.local ] && . ./.env.local
+C=${OOD_SIDEBAR_CONTAINER:-ood-sidebar-42}
+DEMO_USER=$(docker exec "$C" awk '/email:/{print $3; exit}' /etc/ood/config/ood_portal.yml)
+DEMO_PASSWORD=$(docker exec "$C" awk '/password:/{print $2; exit}' /etc/ood/config/ood_portal.yml)
+export DEMO_USER DEMO_PASSWORD OOD_SIDEBAR_CONTAINER="$C"
+exec node "$@"

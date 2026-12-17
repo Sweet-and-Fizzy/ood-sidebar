@@ -1,0 +1,29 @@
+<% content_for :title, "#{t('ood_sidebar.layout.title')} - #{@user_configuration.dashboard_title}" %>
+<div class="ws-layout-page" id="ood_sidebar_layout_page">
+  <h1><%= t('ood_sidebar.layout.title') %></h1>
+
+  <% if @status %>
+    <%# Focused on arrival so a screen reader reads the result of the save; a status region already on the page at load is not announced. %>
+    <p class="alert <%= @status == 'saved' ? 'alert-success' : 'alert-warning' %>" role="status" tabindex="-1" autofocus><%= t("ood_sidebar.layout.#{@status}") %></p>
+  <% end %>
+
+  <% if !@available %>
+    <p><%= t(@switched_off ? 'ood_sidebar.layout.unavailable' : 'ood_sidebar.layout.fault') %></p>
+  <% elsif @site.lock? %>
+    <p><%= t('ood_sidebar.layout.locked_intro', layout: t("ood_sidebar.layout.name_#{@current}")) %></p>
+  <% else %>
+    <p><%= t('ood_sidebar.layout.intro') %></p>
+    <ul class="list-unstyled d-flex flex-wrap gap-3">
+      <% OodSidebar::LayoutChoice::VALUES.each do |layout| %>
+        <li>
+          <%= button_to t("ood_sidebar.layout.use_#{layout}"), ood_sidebar_layout_path,
+                        params: { layout: layout }, disabled: layout == @current,
+                        class: "btn #{layout == @current ? 'btn-secondary' : 'btn-primary'}",
+                        form: { data: { layout: layout } },
+                        aria: { describedby: ("ood_sidebar_current" if layout == @current) } %>
+        </li>
+      <% end %>
+    </ul>
+    <p id="ood_sidebar_current"><%= t('ood_sidebar.layout.current', layout: t("ood_sidebar.layout.name_#{@current}")) %></p>
+  <% end %>
+</div>

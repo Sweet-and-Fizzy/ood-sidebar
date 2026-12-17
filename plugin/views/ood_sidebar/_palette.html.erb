@@ -1,0 +1,28 @@
+<%#
+The search-and-run dialog. Its list is filled by script from the links already
+on the page.
+locals:
+slash - required - whether the "/" shortcut is on (shown in the hint)
+%>
+<div id="ws_palette" class="ws-palette" hidden role="dialog" aria-modal="true" aria-labelledby="ws_pal_label"
+     data-none="<%= t('ood_sidebar.search.none') %>" data-count="<%= t('ood_sidebar.search.count') %>" data-in="<%= t('ood_sidebar.search.in_group') %>" data-count-one="<%= t('ood_sidebar.search.count_one') %>" data-module-empty="<%= t('ood_sidebar.search.module_empty') %>">
+  <div class="ws-palette-box">
+    <div class="ws-pal-field">
+      <i class="fas fa-search" aria-hidden="true"></i>
+      <label class="visually-hidden" id="ws_pal_label" for="ws_pal_input"><%= t('ood_sidebar.search.label') %></label>
+      <input id="ws_pal_input" class="form-control" type="text" placeholder="<%= t('ood_sidebar.search.placeholder') %>" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="true" aria-controls="ws_pal_list" aria-autocomplete="list" aria-describedby="ws_pal_hint">
+      <button type="button" class="ws-pal-close" id="ws_pal_close" aria-label="<%= t('ood_sidebar.search.close') %>"><i class="fas fa-times" aria-hidden="true"></i></button>
+    </div>
+    <ul class="ws-pal-list" id="ws_pal_list" role="listbox" aria-labelledby="ws_pal_label"></ul>
+    <p class="ws-pal-none" id="ws_pal_none" hidden><%= t('ood_sidebar.search.none') %></p>
+    <p class="visually-hidden" id="ws_pal_status" role="status"></p>
+    <div class="ws-pal-foot">
+      <span id="ws_pal_hint"><%= t('ood_sidebar.search.hint') %></span>
+      <% if slash %>
+        <%# Anyone can turn the single-key shortcut off for themselves (WCAG 2.1.4). %>
+        <button type="button" class="ws-pal-slash" id="ws_pal_slash" data-off-label="<%= t('ood_sidebar.search.slash_off') %>" data-on-label="<%= t('ood_sidebar.search.slash_on') %>"><%= t('ood_sidebar.search.slash_off') %></button>
+      <% end %>
+    </div>
+  </div>
+</div>

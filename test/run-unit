@@ -1,0 +1,4 @@
+#!/bin/sh
+# Unit tests: plain Ruby, no Rails needed.
+cd "$(dirname "$0")/.." || exit 1
+exec ruby -Iplugin/lib -Itest/unit -e 'Dir["test/unit/*_test.rb"].sort.each { |f| require File.expand_path(f) }'

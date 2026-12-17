@@ -1,0 +1,12 @@
+#!/bin/sh
+# Run the unit tests and every end-to-end check against the local test container.
+cd "$(dirname "$0")/../.." || exit 1
+test/run-unit | tail -1
+[ -f test/e2e/.env.local ] && . test/e2e/.env.local
+if [ -n "${OOD_SRC:-}" ]; then bin/check-anchors "$OOD_SRC" | grep -c '^ok' | sed 's/$/ releases recognised/'; else echo "OOD_SRC not set: skipped the release check (bin/check-anchors)"; fi
+bin/dev-sync && sleep 2
+status=0
+for s in settings mechanism faults shell layout keyboard a11y sr projects install; do
+  test/e2e/run "$s.mjs" 2>&1 | grep -E "FAIL|checks passed|Error" || status=1
+done
+exit $status

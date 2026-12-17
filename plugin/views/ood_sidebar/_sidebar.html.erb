@@ -1,0 +1,62 @@
+<%#
+locals:
+mark_url - required - URL of the small logo shown when the sidebar is collapsed
+%>
+<% title = @user_configuration.dashboard_title %>
+<nav id="ws_side" class="ws-side offcanvas-md offcanvas-start" tabindex="-1" aria-label="<%= t('ood_sidebar.nav.main_menu') %>">
+  <div class="ws-side-in">
+    <div class="ws-side-head">
+      <a class="ws-brand" href="<%= root_path %>" title="<%= title %>">
+        <% if @user_configuration.dashboard_header_img_logo %>
+          <img src="<%= @user_configuration.dashboard_header_img_logo %>" alt="<%= title %>">
+        <% elsif respond_to?(:safe_viewing_logo_tags) %>
+          <%= safe_viewing_logo_tags(light: 'OpenOnDemand_stack_RGB.svg', dark: 'OpenOnDemand_stack_dark.svg', alt: title, height: '40px') %>
+        <% else %>
+          <%= image_tag('OpenOnDemand_stack_RGB.svg', alt: title, height: '40') %>
+        <% end %>
+      </a>
+      <a class="ws-mark" href="<%= root_path %>" title="<%= title %>">
+        <img src="<%= mark_url %>" alt="<%= title %>">
+      </a>
+      <button type="button" class="btn-close ws-side-close d-md-none" data-bs-dismiss="offcanvas" data-bs-target="#ws_side" aria-label="<%= t('ood_sidebar.nav.close_menu') %>"></button>
+    </div>
+
+    <div class="ws-side-scroll">
+      <ul class="ws-nav" id="ws_nav_list" role="list">
+        <%= render partial: 'ood_sidebar/side_link', locals: { title: t('dashboard.breadcrumbs_home'), url: root_path, icon_uri: URI('fas://home') } %>
+        <% ood_sidebar_sections.each_with_index do |section, index| %>
+          <li class="ws-nav-section<%= ' ws-nav-loose' if section.title.blank? %>">
+            <% if section.title.present? %>
+              <span class="ws-nav-label" id="ws_sec_<%= index %>" aria-hidden="true"><%= section.title %></span>
+            <% end %>
+            <ul role="list"<% if section.title.present? %> aria-label="<%= section.title %>"<% end %>>
+              <% section.links.each do |link| %>
+                <%= render partial: 'ood_sidebar/side_link', locals: { title: link.title, subtitle: link.try(:subtitle), url: link.url, icon_uri: link.icon_uri, new_tab: link.new_tab?, data: link.data } %>
+              <% end %>
+            </ul>
+          </li>
+        <% end %>
+      </ul>
+      <div class="ws-about">
+        <% if @user_configuration.dashboard_header_img_logo %>
+          <%= link_to "https://openondemand.org", class: 'ws-powered' do %>
+            <% if respond_to?(:safe_viewing_logo_tags) %>
+              <%= safe_viewing_logo_tags(light: 'OpenOnDemand_powered_by_RGB.svg', dark: 'OpenOnDemand_powered_by_dark.svg', alt: t('ood_sidebar.nav.powered_by'), height: '28px', classes: 'footer-logo') %>
+            <% else %>
+              <%= image_tag('OpenOnDemand_powered_by_RGB.svg', alt: t('ood_sidebar.nav.powered_by'), height: '28', class: 'footer-logo') %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <span id="ws_version"><%= t('ood_sidebar.nav.version', version: Configuration.ood_version) %></span>
+        <span><%= link_to t('ood_sidebar.nav.license'), 'https://openondemand.org/licensing', aria: { label: t('ood_sidebar.nav.license_full') } %> <span aria-hidden="true">·</span> <%= link_to t('ood_sidebar.nav.source'), 'https://github.com/OSC/ondemand', aria: { label: t('ood_sidebar.nav.source_full') } %></span>
+      </div>
+    </div>
+
+    <div class="ws-side-foot">
+      <button type="button" class="ws-collapse" id="ws_collapse" aria-controls="ws_side" aria-expanded="true"
+              data-collapse-label="<%= t('ood_sidebar.nav.collapse') %>" data-expand-label="<%= t('ood_sidebar.nav.expand') %>">
+        <i class="fas fa-angle-double-left" aria-hidden="true"></i><span class="ws-label"><%= t('ood_sidebar.nav.collapse') %></span>
+      </button>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,6 @@
+test/e2e/shots/
+test/e2e/*.json
+node_modules/
+.env.local
+package-lock.json
+!test/e2e/package.json

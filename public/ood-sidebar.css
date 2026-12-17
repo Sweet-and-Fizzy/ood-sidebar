@@ -1,0 +1,583 @@
+/* ood-sidebar: sidebar layout for the Open OnDemand dashboard.
+   Everything here applies only to a page whose body has the class "ws". */
+/* Colour, type and spacing tokens, and how Bootstrap's components map onto them. */
+body.ws {
+  --ws-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ws-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --ws-accent-ink: #ffffff;
+  --ws-accent-2: color-mix(in oklab, var(--ws-accent) 84%, black);
+  --ws-link: var(--ws-accent);
+  --ws-danger: #c62f3d;
+  --ws-head-weight: 600;
+  --ws-shadow: 0 6px 20px rgb(16 24 40 / 0.14);
+
+  --bs-body-bg: var(--ws-ground); --bs-body-color: var(--ws-text); --bs-emphasis-color: var(--ws-text);
+  --bs-body-font-family: var(--ws-font); --bs-body-font-size: var(--ws-size);
+  --bs-border-color: var(--ws-line); --bs-secondary-color: var(--ws-muted);
+  --bs-secondary-bg: var(--ws-surface-2); --bs-tertiary-bg: var(--ws-surface-2);
+  --bs-border-radius: var(--ws-radius); --bs-border-radius-sm: var(--ws-radius); --bs-border-radius-lg: calc(var(--ws-radius) * 1.4);
+}
+[data-bs-theme="dark"] body.ws {
+  --ws-link: color-mix(in oklab, var(--ws-accent) 48%, white);
+  --ws-danger: #f0808a;
+  --ws-shadow: 0 6px 20px rgb(0 0 0 / 0.5);
+}
+
+/* type */
+body.ws h1, body.ws .h1 { font-size: 1.9em; }
+body.ws h2, body.ws .h2 { font-size: 1.5em; }
+body.ws h3, body.ws .h3 { font-size: 1.25em; }
+body.ws h4, body.ws .h4 { font-size: 1.08em; }
+body.ws :is(h1, h2, h3, h4) { font-weight: var(--ws-head-weight); line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
+body.ws .lead { font-size: 1.1em; font-weight: 400; color: var(--ws-muted); }
+body.ws .small, body.ws small { font-size: 0.875em; }
+body.ws a:not(.btn):not(.nav-link):not(.dropdown-item):not(.navbar-brand):not(.list-group-item):not(.page-link) {
+  color: var(--ws-link); text-underline-offset: 0.16em;
+}
+body.ws .text-muted { color: var(--ws-muted) !important; }
+body.ws hr { border-color: var(--ws-line); opacity: 1; }
+body.ws .bg-white { background-color: var(--ws-ground) !important; }
+body.ws .bg-body { background-color: var(--ws-ground) !important; }
+body.ws #main_container { margin-top: calc(1.5rem * var(--ws-d)) !important; }
+
+/* navbar */
+body.ws .navbar {
+  --bs-navbar-padding-y: calc(0.4rem * var(--ws-d));
+  --bs-navbar-color: var(--ws-nav-fg2); --bs-navbar-hover-color: var(--ws-nav-fg); --bs-navbar-active-color: var(--ws-nav-fg);
+  --bs-navbar-brand-color: var(--ws-nav-fg); --bs-navbar-brand-hover-color: var(--ws-nav-fg); --bs-navbar-disabled-color: var(--ws-nav-fg2);
+  background-color: var(--ws-nav-bg); border-bottom: 1px solid var(--ws-nav-line); box-shadow: none !important;
+  padding-inline: calc(0.75rem * var(--ws-d));
+}
+body.ws .navbar-brand { font-size: 1.1em; font-weight: 650; }
+body.ws .navbar .nav-link { font-size: 0.95em; border-radius: var(--ws-radius); padding: 0.35em 0.7em; }
+body.ws .navbar .nav-link:not(.disabled):hover, body.ws .navbar .nav-link.show { background: var(--ws-nav-hover); color: var(--ws-nav-fg); }
+
+/* menus */
+body.ws .dropdown-menu {
+  --bs-dropdown-bg: var(--ws-surface); --bs-dropdown-color: var(--ws-text); --bs-dropdown-link-color: var(--ws-text);
+  --bs-dropdown-border-color: var(--ws-line); --bs-dropdown-border-radius: var(--ws-radius);
+  --bs-dropdown-inner-border-radius: var(--ws-radius);
+  --bs-dropdown-link-hover-bg: var(--ws-surface-2); --bs-dropdown-link-hover-color: var(--ws-text);
+  --bs-dropdown-link-active-bg: var(--ws-accent); --bs-dropdown-link-active-color: var(--ws-accent-ink);
+  --bs-dropdown-header-color: var(--ws-muted); --bs-dropdown-divider-bg: var(--ws-line);
+  --bs-dropdown-font-size: 0.95em; --bs-dropdown-item-padding-y: calc(0.3rem * var(--ws-d));
+  box-shadow: var(--ws-shadow);
+}
+
+/* buttons */
+body.ws .btn {
+  --bs-btn-font-size: 0.95em; --bs-btn-font-weight: 500; --bs-btn-border-radius: var(--ws-radius);
+  --bs-btn-padding-y: calc(0.36rem * var(--ws-d)); --bs-btn-padding-x: calc(0.8rem * var(--ws-d));
+}
+body.ws .btn-sm {
+  --bs-btn-font-size: 0.875em; --bs-btn-border-radius: var(--ws-radius);
+  --bs-btn-padding-y: calc(0.26rem * var(--ws-d)); --bs-btn-padding-x: calc(0.6rem * var(--ws-d));
+}
+body.ws .btn-primary {
+  --bs-btn-bg: var(--ws-accent); --bs-btn-border-color: var(--ws-accent); --bs-btn-color: var(--ws-accent-ink);
+  --bs-btn-hover-bg: var(--ws-accent-2); --bs-btn-hover-border-color: var(--ws-accent-2); --bs-btn-hover-color: var(--ws-accent-ink);
+  --bs-btn-active-bg: var(--ws-accent-2); --bs-btn-active-border-color: var(--ws-accent-2); --bs-btn-active-color: var(--ws-accent-ink);
+}
+body.ws :is(.btn-outline-dark, .btn-outline-secondary) {
+  --bs-btn-color: var(--ws-text); --bs-btn-bg: var(--ws-surface); --bs-btn-border-color: var(--ws-line-strong);
+  --bs-btn-hover-color: var(--ws-text); --bs-btn-hover-bg: var(--ws-surface-2); --bs-btn-hover-border-color: var(--ws-line-strong);
+  --bs-btn-active-color: var(--ws-text); --bs-btn-active-bg: var(--ws-surface-2); --bs-btn-active-border-color: var(--ws-line-strong);
+}
+body.ws :is(.btn, .form-control, .form-select, .nav-link, .page-link, .dropdown-item):focus-visible {
+  outline: 2px solid var(--ws-link); outline-offset: 2px; box-shadow: none;
+}
+
+/* forms */
+body.ws :is(.form-control, .form-select) {
+  font-size: 1em; color: var(--ws-text); background-color: var(--ws-surface);
+  border-color: var(--ws-line-strong); border-radius: var(--ws-radius);
+  padding-top: calc(0.375rem * var(--ws-d)); padding-bottom: calc(0.375rem * var(--ws-d));
+}
+body.ws :is(.form-control-sm, .form-select-sm) { font-size: 0.875em; }
+body.ws .form-label { font-weight: 600; margin-bottom: 0.3rem; }
+body.ws .form-check-input:checked { background-color: var(--ws-accent); border-color: var(--ws-accent); }
+
+/* tables */
+body.ws .table {
+  --bs-table-bg: transparent; --bs-table-color: var(--ws-text); --bs-table-border-color: var(--ws-line);
+  --bs-table-striped-color: var(--ws-text); --bs-table-hover-color: var(--ws-text);
+  color: var(--ws-text); font-variant-numeric: tabular-nums;
+}
+body.ws table.table > :is(thead, tbody) > tr > * {
+  padding: calc(0.55rem * var(--ws-d)) 0.75rem; box-shadow: none !important; background-color: transparent; color: var(--ws-text);
+}
+body.ws table.table > thead > tr > th { font-size: 0.86em; font-weight: 600; color: var(--ws-muted); border-bottom: 1px solid var(--ws-line-strong); }
+body.ws table.table-striped > tbody > tr:nth-of-type(odd) > * { background-color: var(--ws-stripe); }
+body.ws table.table > tbody > tr:hover > * { background-color: var(--ws-surface-2); }
+body.ws .dt-container :is(.dt-info, .dt-search, .dt-length) { color: var(--ws-muted); font-size: 0.9em; }
+
+/* breadcrumbs and side lists */
+body.ws .breadcrumb {
+  --bs-breadcrumb-bg: var(--ws-crumb-bg); --bs-breadcrumb-padding-y: calc(0.5rem * var(--ws-d)); --bs-breadcrumb-padding-x: 0.75rem;
+  background-color: var(--ws-crumb-bg); border: 1px solid var(--ws-crumb-line); border-radius: var(--ws-radius) !important; align-items: center;
+}
+body.ws .breadcrumb-wrapper {
+  --breadcrumb-bg: var(--ws-crumb-bg); background-color: var(--ws-crumb-bg);
+  border: 1px solid var(--ws-crumb-line); border-radius: var(--ws-radius) !important;
+}
+body.ws .breadcrumb-wrapper .breadcrumb { border: 0; background: transparent; }
+body.ws #favorites .nav-link { background-color: var(--ws-surface-2) !important; color: var(--ws-text) !important; border-radius: var(--ws-radius); font-weight: 500; }
+body.ws .card {
+  --bs-card-bg: var(--ws-surface); --bs-card-color: var(--ws-text); --bs-card-border-color: var(--ws-line);
+  --bs-card-border-radius: var(--ws-radius); --bs-card-inner-border-radius: calc(var(--ws-radius) - 1px);
+  --bs-card-cap-bg: var(--ws-surface-2); --bs-card-cap-color: var(--ws-text);
+}
+body.ws .system-and-shared-apps-header { background-color: var(--ws-surface); color: var(--ws-text); overflow: hidden; }
+body.ws .system-and-shared-apps-header > .card-header {
+  background-color: var(--ws-cap-bg) !important; color: var(--ws-cap-fg) !important; border-color: var(--ws-cap-line) !important; font-weight: 600; font-size: 0.95em;
+}
+body.ws .list-group {
+  --bs-list-group-bg: var(--ws-surface); --bs-list-group-color: var(--ws-text); --bs-list-group-border-color: var(--ws-line);
+  --bs-list-group-action-color: var(--ws-text); --bs-list-group-action-hover-bg: var(--ws-surface-2); --bs-list-group-action-hover-color: var(--ws-text);
+  --bs-list-group-active-bg: var(--ws-active-bg); --bs-list-group-active-color: var(--ws-active-fg); --bs-list-group-active-border-color: var(--ws-active-bg);
+  --bs-list-group-item-padding-y: calc(0.5rem * var(--ws-d));
+}
+body.ws .list-group-item.header { background-color: var(--ws-surface-2); color: var(--ws-muted); font-size: 0.8em; }
+body.ws .list-group-item.active { font-weight: 600; }
+
+/* paging, footer */
+body.ws .pagination {
+  --bs-pagination-color: var(--ws-text); --bs-pagination-bg: var(--ws-surface); --bs-pagination-border-color: var(--ws-line);
+  --bs-pagination-hover-color: var(--ws-text); --bs-pagination-hover-bg: var(--ws-surface-2); --bs-pagination-hover-border-color: var(--ws-line);
+  --bs-pagination-active-bg: var(--ws-accent); --bs-pagination-active-border-color: var(--ws-accent); --bs-pagination-active-color: var(--ws-accent-ink);
+  --bs-pagination-disabled-bg: var(--ws-surface); --bs-pagination-disabled-color: var(--ws-muted); --bs-pagination-disabled-border-color: var(--ws-line);
+  --bs-pagination-border-radius: var(--ws-radius); --bs-pagination-font-size: 0.9em;
+}
+body.ws .footer { border-top: 1px solid var(--ws-line); background-color: var(--ws-foot-bg); color: var(--ws-muted); font-size: 0.9em; }
+
+body.ws {
+  --ws-accent: #005f85; --ws-radius: 10px; --ws-d: 1.15; --ws-size: 15px; --ws-head-weight: 650;
+  --ws-ground: #f4f6f8; --ws-surface: #ffffff; --ws-surface-2: #e9edf1; --ws-stripe: transparent;
+  --ws-line: #dbe0e6; --ws-line-strong: #76808c; --ws-text: #1d2733; --ws-muted: #56616f;
+  --ws-nav-bg: #ffffff; --ws-nav-fg: #1d2733; --ws-nav-fg2: #465260; --ws-nav-hover: #e9edf1; --ws-nav-line: #dbe0e6;
+  --ws-crumb-bg: #ffffff; --ws-crumb-line: #dbe0e6;
+  --ws-cap-bg: #ffffff; --ws-cap-fg: #1d2733; --ws-cap-line: #dbe0e6;
+  --ws-active-bg: color-mix(in oklab, var(--ws-accent) 13%, white); --ws-active-fg: var(--ws-accent-2); --ws-foot-bg: #ffffff;
+  --ws-shadow: 0 8px 28px rgb(29 39 51 / 0.14);
+}
+[data-bs-theme="dark"] body.ws {
+  --ws-ground: #14171b; --ws-surface: #1d2126; --ws-surface-2: #282d34; --ws-stripe: transparent;
+  --ws-line: #343b44; --ws-line-strong: #7d8794; --ws-text: #e6e9ed; --ws-muted: #a0aab6;
+  --ws-nav-bg: #1d2126; --ws-nav-fg: #f2f4f6; --ws-nav-fg2: #c3cad2; --ws-nav-hover: #282d34; --ws-nav-line: #343b44;
+  --ws-crumb-bg: #1d2126; --ws-crumb-line: #343b44;
+  --ws-cap-bg: #1d2126; --ws-cap-fg: #e6e9ed; --ws-cap-line: #343b44;
+  --ws-active-bg: color-mix(in oklab, var(--ws-accent) 40%, #1d2126); --ws-active-fg: #ffffff; --ws-foot-bg: #1d2126;
+  --ws-shadow: 0 8px 28px rgb(0 0 0 / 0.55);
+}
+body.ws .dt-container {
+  background: var(--ws-surface); border: 1px solid var(--ws-line); border-radius: calc(var(--ws-radius) * 1.2);
+  padding: 0.25rem 1rem 0.75rem;
+}
+body.ws table.table > tbody > tr:last-child > * { border-bottom-color: transparent; }
+body.ws .navbar .nav-link { font-weight: 500; }
+body.ws .system-and-shared-apps-header > .card-header { padding-block: 0.8rem; }
+body.ws .list-group-item.header { background-color: transparent; padding-top: 0.6rem; }
+body.ws #main_container.container-md > .row:last-of-type > [class*="col-"]:only-child {
+  background: var(--ws-surface); border: 1px solid var(--ws-line); border-radius: calc(var(--ws-radius) * 1.2); padding: 1.5rem 1.75rem;
+}
+
+/* ---- Workspace components (panels, chips, tiles) ---- */
+body.ws .ws-panel { background: var(--ws-surface); border: 1px solid var(--ws-line); border-radius: calc(var(--ws-radius) * 1.2); padding: 1.1rem 1.25rem; }
+body.ws .ws-panel h2 { margin: 0 0 0.7rem; font-size: 1.08em; }
+body.ws .ws-notice { background: var(--ws-active-bg); border-color: transparent; }
+[data-bs-theme="light"] body.ws .ws-notice { color: var(--ws-text); }
+body.ws .form-text { color: var(--ws-muted); font-size: 0.9em; }
+body.ws .btn:disabled { --bs-btn-disabled-color: var(--ws-muted); --bs-btn-disabled-border-color: var(--ws-line); --bs-btn-disabled-bg: transparent; opacity: 1; }
+
+/* ---- Shell: a fixed sidebar that collapses to an icon rail, and a slim top bar ----
+   The shell sits where the classic header was, with no wrapper elements: the
+   sidebar is fixed to the edge and the page is padded to make room for it. */
+body.ws { background: var(--ws-ground); height: auto; min-height: 100%; --ws-side-w: 228px; }
+body.ws > #main_container { flex: 1 0 auto; padding-inline: 1.5rem; padding-bottom: 2rem; }
+body.ws > header { position: sticky; top: 0; z-index: 1020; }
+body.ws.ws-footer-hide > footer { display: none !important; }
+
+.ws-skip:focus { position: fixed; top: 0.5rem; left: 0.5rem; z-index: 1100; padding: 0.5rem 0.9rem; border-radius: var(--ws-radius);
+  background: var(--ws-surface); color: var(--ws-text); outline: 2px solid var(--ws-link); box-shadow: var(--ws-shadow); }
+
+.ws-side-in { display: flex; flex-direction: column; height: 100%; padding: 1rem 0.7rem 0.7rem; overflow: hidden;
+  background: var(--ws-surface); border-right: 1px solid var(--ws-line); }
+@media (min-width: 768px) {
+  html.ws-rail body.ws { --ws-side-w: 62px; }
+  body.ws { padding-inline-start: var(--ws-side-w); }
+  .ws-side { position: fixed; inset-block: 0; inset-inline-start: 0; width: var(--ws-side-w); z-index: 1030; }
+}
+@media (max-width: 767.98px) {
+  .ws-side.offcanvas-md { --bs-offcanvas-width: 260px; }
+  body.ws > #main_container { padding-inline: 0.9rem; }
+}
+.ws-side-head { display: flex; align-items: center; padding: 0 0.55rem 0.9rem; }
+.ws-brand { display: block; color: var(--ws-text); font-weight: 650; font-size: 1.1em; text-decoration: none; }
+.ws-brand img { height: 40px; width: auto; max-width: 100%; }
+.ws-mark { display: none; }
+.ws-mark img { display: block; width: 30px; height: 30px; }
+[data-bs-theme="dark"] .ws-brand .ood-logo--light { display: none; }
+[data-bs-theme="dark"] .ws-brand .ood-logo--dark { display: inline !important; }
+
+.ws-nav, .ws-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ws-nav a { display: flex; align-items: center; gap: 0.65rem; min-height: 40px; padding: 0.45rem 0.6rem; border-radius: var(--ws-radius);
+  color: var(--ws-nav-fg2) !important; font-weight: 500; text-decoration: none; }
+.ws-nav a:hover { background: var(--ws-surface-2); color: var(--ws-text) !important; }
+.ws-nav a[aria-current="page"] { background: var(--ws-active-bg); color: var(--ws-active-fg) !important; font-weight: 650; }
+.ws-collapse:focus-visible, .ws-search:focus-visible, .ws-menu-btn:focus-visible { outline: 2px solid var(--ws-link); outline-offset: 2px; }
+/* Inside the scrolling list an outer ring would be cut off at the sides. */
+.ws-nav a:focus-visible { outline: 2px solid var(--ws-link); outline-offset: -2px; }
+.ws-nav :is(i, img).ws-icon { flex: 0 0 1.2em; width: 1.2em; text-align: center; margin: 0; }
+.ws-nav img.ws-icon { height: 1.2em; object-fit: contain; }
+.ws-nav-label { display: block; padding: 1rem 0.6rem 0.3rem; font-size: 0.8em; font-weight: 600; color: var(--ws-muted); }
+.ws-nav-loose { margin-top: 0.55rem; padding-top: 0.55rem; border-top: 1px solid var(--ws-line); }
+.ws-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ws-side-foot { margin-top: auto; padding-top: 0.6rem; border-top: 1px solid var(--ws-line); }
+.ws-collapse { display: flex; align-items: center; gap: 0.65rem; width: 100%; min-height: 40px; padding: 0.45rem 0.6rem;
+  border: 0; border-radius: var(--ws-radius); background: transparent; color: var(--ws-muted); font-weight: 500; }
+.ws-collapse:hover { background: var(--ws-surface-2); color: var(--ws-text); }
+.ws-collapse i { width: 1.2em; text-align: center; }
+
+@media (min-width: 768px) {
+  .ws-rail .ws-side-in { padding-inline: 0.55rem; }
+  .ws-rail .ws-side-head { justify-content: center; padding-inline: 0; }
+  .ws-rail :is(.ws-brand, .ws-label, .ws-about) { display: none; }
+  .ws-rail .ws-mark { display: block; }
+  .ws-rail .ws-nav a, .ws-rail .ws-collapse { justify-content: center; padding-inline: 0; }
+  .ws-rail .ws-nav .ws-icon { font-size: 1.1em; }
+  .ws-rail .ws-nav-label { font-size: 0; padding: 0; margin: 0.55rem 0.4rem; border-top: 1px solid var(--ws-line); }
+  .ws-rail .ws-nav-loose { margin-inline: 0.4rem; }
+  .ws-rail .ws-collapse i { transform: rotate(180deg); }
+}
+
+.ws-top.navbar { padding: 0.55rem 1.25rem; gap: 0.75rem; flex-wrap: nowrap;
+  background: var(--ws-surface) !important; border-bottom: 1px solid var(--ws-line); box-shadow: none !important; }
+.ws-top .navbar-nav { flex-direction: row; align-items: center; gap: 0.15rem; margin-left: auto; }
+.ws-top .dropdown-menu { position: absolute; }
+.ws-menu-btn { flex: 0 0 40px; border: 0; background: transparent; color: var(--ws-text); width: 40px; height: 40px; border-radius: var(--ws-radius); }
+/* The search opener is a button that looks like a search field. */
+.ws-search { display: flex; align-items: center; gap: 0.6rem; flex: 1 1 240px; min-width: 0; max-width: 440px; min-height: 40px; padding: 0.35rem 0.7rem;
+  border: 1px solid var(--ws-line-strong); border-radius: var(--ws-radius); background: var(--ws-ground); color: var(--ws-muted); font: inherit; text-align: left; }
+.ws-search:hover { background: var(--ws-surface-2); color: var(--ws-text); }
+.ws-search-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-search kbd { flex: 0 0 auto; padding: 0.05em 0.5em; font-size: 0.8em;
+  background: var(--ws-surface); color: var(--ws-muted); border: 1px solid var(--ws-line); border-radius: 4px; }
+/* Below the widest screens the tool menus show their icons only; the words stay for screen readers. */
+@media (max-width: 991.98px) {
+  .ws-top .ws-top-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 767.98px) {
+  .ws-top .nav-link > span:not(.caret) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 575.98px) {
+  .ws-top.navbar { padding-inline: 0.5rem; gap: 0.25rem; }
+  .ws-search { flex: 0 0 40px; justify-content: center; padding: 0; }
+  .ws-search-text, .ws-search kbd { display: none; }
+  .ws-top .navbar-nav { gap: 0; }
+  .ws-top .nav-link { padding-inline: 0.45em; }
+}
+
+/* search and run */
+.ws-palette { position: fixed; inset: 0; z-index: 1080; background: rgb(16 24 40 / 0.45); padding: 9vh 1rem 0; }
+.ws-palette[hidden] { display: none; }
+.ws-palette-box { margin: 0 auto; max-width: 560px; padding: 0.75rem; background: var(--ws-surface); border: 1px solid var(--ws-line-strong);
+  border-radius: calc(var(--ws-radius) * 1.4); box-shadow: var(--ws-shadow); }
+.ws-pal-field { position: relative; display: flex; align-items: center; gap: 0.4rem; }
+.ws-pal-field input { flex: 1 1 auto; min-width: 0; }
+.ws-pal-field > i { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: var(--ws-muted); pointer-events: none; }
+.ws-pal-field input { padding-left: 2.2rem; background: var(--ws-ground); }
+.ws-pal-list { list-style: none; margin: 0.6rem 0 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+.ws-pal-list li[role="option"] { display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 0.7rem; border-radius: var(--ws-radius); color: var(--ws-text); cursor: pointer; }
+.ws-pal-list li small { margin-left: auto; color: var(--ws-muted); }
+.ws-pal-list li[aria-selected="true"] { background: var(--ws-active-bg); color: var(--ws-active-fg); }
+.ws-pal-list li[aria-selected="true"] small { color: inherit; }
+.ws-pal-list .ws-icon { flex: none; width: 1.2em; height: auto; max-height: 1.2em; font-size: 1em; line-height: 1.2; text-align: center; }
+.ws-pal-foot, .ws-pal-none { margin: 0.6rem 0.7rem 0.2rem; color: var(--ws-muted); font-size: 0.85em; }
+.ws-pal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 1rem; }
+.ws-pal-none[hidden], .ws-pal-list[hidden] { display: none; }
+.ws-pal-slash { border: 0; background: none; padding: 0.15rem 0.3rem; color: var(--ws-link); text-decoration: underline; font: inherit; border-radius: 4px; }
+.ws-pal-close { flex: none; width: 2.25rem; height: 2.25rem; border: 0; border-radius: var(--ws-radius); background: none; color: var(--ws-muted); }
+.ws-pal-close:hover { background: var(--ws-surface-2); color: var(--ws-text); }
+.ws-pal-close:focus-visible, .ws-pal-slash:focus-visible { outline: 2px solid var(--ws-link); outline-offset: 2px; }
+
+/* ---- Home ---- */
+body.ws .ws-panel.ws-notice hr { display: none; }
+body.ws .ws-panel.ws-notice .motd > :last-child { margin-bottom: 0; }
+body.ws .ws-panel.ws-notice .motd :is(h1, h2, h3, h4) { font-size: 1em; margin: 0.8rem 0 0.2rem; }
+body.ws .ws-panel.ws-notice .motd > :first-child { margin-top: 0; }
+body.ws #main_container > .row { margin-bottom: 1.25rem; }
+body.ws #main_container h2 > small { font-size: 0.6em; font-weight: 400; color: var(--ws-muted); margin-left: 0.5rem; }
+
+body.ws .app-launcher-row { --bs-gutter-x: 0.75rem; }
+body.ws .app-launcher-container { margin-bottom: 0.75rem; }
+body.ws .app-launcher { border-radius: calc(var(--ws-radius) * 1.2); box-shadow: none; border: 1px solid var(--ws-line); background: var(--ws-surface); }
+body.ws .app-launcher:hover, body.ws .app-launcher:focus-within { border-color: var(--ws-line-strong); background: var(--ws-surface-2); }
+body.ws .app-launcher .launcher-click { display: block; height: 100%; padding: 0.9rem; border: 0 !important; text-decoration: none; color: var(--ws-text) !important; }
+body.ws .app-launcher .center-block { display: flex; flex-direction: column; gap: 0.15rem; min-height: 92px; text-align: left !important; }
+body.ws .app-launcher .app-icon { font-size: 1.4em; width: auto; height: 1.4em; align-self: flex-start; margin: 0 0 auto; color: var(--ws-link); }
+body.ws .app-launcher p { margin: 0; }
+body.ws .app-launcher .app-title { font-weight: 600; font-size: 1em; }
+body.ws .app-launcher :is(.app-caption, .app-description) { font-size: 0.875em; color: var(--ws-muted); }
+
+/* ---- Footer content lives at the foot of the sidebar ---- */
+.ws-about { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.2rem 0.6rem 0.5rem; font-size: 0.8em; color: var(--ws-muted); }
+.ws-about .ws-powered { margin-bottom: 0.3rem; }
+/* Links and the version lines scroll together; only the logo and Collapse stay put. */
+.ws-side-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 2px; margin: -2px; }
+.ws-side-scroll .ws-about { margin-top: auto; padding-top: 1.2rem; }
+.ws-side-foot { margin-top: 0.6rem; }
+
+/* ---- File editor: its narrow option column needs compact controls ---- */
+body.ws select.input-xs, body.ws .input-xs { padding: 0.2rem 1.6rem 0.2rem 0.5rem; font-size: 0.85em; height: auto; min-height: 0; line-height: 1.4; }
+
+/* ---- System Status: one panel per cluster, a labelled meter per resource ---- */
+body.ws #system-status { justify-content: flex-start; --bs-gutter-x: 1rem; row-gap: 1rem; }
+body.ws #system-status > .col { flex: 1 1 22rem; max-width: 36rem; }
+body.ws #system-status > .col > .border { margin: 0 !important; padding: 1.1rem 1.25rem !important; text-align: left !important; background: var(--ws-surface); border-color: var(--ws-line) !important; border-radius: calc(var(--ws-radius) * 1.2) !important; height: 100%; }
+body.ws #system-status .h4 { font-size: 1.08em; margin-bottom: 0.9rem; }
+body.ws #system-status .h4 strong { font-weight: var(--ws-head-weight); }
+body.ws #system-status .container { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.3rem 1rem; padding: 0 0 0.9rem !important; max-width: none; color: var(--ws-muted); }
+body.ws #system-status .container > span:first-child { color: var(--ws-text); font-weight: 600; }
+body.ws #system-status .container > .progress { grid-column: 1 / -1; grid-row: 2; height: 0.5rem; border-radius: 999px; background: var(--ws-surface-2); }
+body.ws #system-status .container > .text-muted { grid-column: 2; grid-row: 1; font-size: 0.88em; font-variant-numeric: tabular-nums; color: var(--ws-muted) !important; }
+body.ws #system-status .progress-bar { background: var(--ws-accent); border-radius: 999px; }
+body.ws #system-status .table { border-top: 1px solid var(--ws-line); margin-top: 0.2rem; --bs-table-bg: transparent; }
+body.ws #system-status .table th { padding: 0.8rem 0 0; border: 0; font-size: 0.84em; font-weight: 500; color: var(--ws-muted); }
+body.ws #system-status .table td { padding: 0; font-size: 1.6em; font-weight: var(--ws-head-weight); font-variant-numeric: tabular-nums; color: var(--ws-text); }
+
+body.ws h1 > .h4.text-muted { font-size: 0.85rem; font-weight: 400; align-self: center; }
+
+/* ---- Files: favourites run as a row above the listing, since the sidebar already lists them ---- */
+body.ws .row:has(> .col-md-3 > #favorites) > [class*="col-md-"] { width: 100%; }
+body.ws #favorites { flex-direction: row !important; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+body.ws #favorites .nav-link { display: inline-flex; align-items: center; gap: 0.45em; width: auto; padding: 0.3rem 0.8rem !important; border: 1px solid var(--ws-line); border-radius: 999px !important; background: var(--ws-surface) !important; color: var(--ws-text); font-size: 0.9em; }
+body.ws #favorites .nav-link:hover { background: var(--ws-active-bg) !important; color: var(--ws-active-fg); }
+body.ws #favorites .nav-link span { padding: 0 !important; }
+body.ws #favorites .favorite-item { width: auto; flex-wrap: nowrap; }
+
+/* Keep room for the page scrollbar so content does not shift sideways when a page grows. */
+html:has(> body.ws) { scrollbar-gutter: stable; }
+
+/* Sidebar scrollbar: slim when expanded, hidden in the collapsed rail (it still scrolls). */
+.ws-side-scroll { scrollbar-width: thin; scrollbar-color: var(--ws-line) transparent; }
+@media (min-width: 768px) {
+  html.ws-rail .ws-side-scroll { scrollbar-width: none; }
+  html.ws-rail .ws-side-scroll::-webkit-scrollbar { display: none; }
+}
+
+/* The page body is a fixed-height flex column; the shell must grow with long pages */
+
+/* ---- Module Browser: list and details ---- */
+/* Same markup and script as the stock page (a button and a collapse per module). Here the */
+/* buttons form a list, and the open module's details sit beside it in a pane that stays */
+/* in view, so choosing a module never moves the page. Below 768px it is a plain accordion. */
+body.ws #module_list { display: block !important; }
+body.ws .module-card { padding: 0 !important; min-width: 0; transition: none; }
+body.ws .module-card > .btn { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 0.45rem 0.75rem !important; text-align: left; font-weight: 500; background: transparent; color: var(--ws-text); border: 0; box-shadow: none !important; border-radius: var(--ws-radius); }
+body.ws .module-card > .btn::after { content: ""; flex: none; width: 0.4em; height: 0.4em; border-right: 2px solid var(--ws-muted); border-top: 2px solid var(--ws-muted); transform: rotate(45deg); opacity: 0; }
+body.ws .module-card > .btn:hover { background: var(--ws-nav-hover); }
+body.ws .module-card > .btn[aria-expanded="true"] { background: var(--ws-active-bg); color: var(--ws-active-fg); font-weight: 600; }
+body.ws .module-card > .btn[aria-expanded="true"]::after { opacity: 1; border-color: currentColor; }
+/* Open and closed follow aria-expanded, which changes the moment a module is clicked. */
+body.ws .module-card .collapsing { transition: none; height: auto !important; }
+body.ws .module-card > .btn[aria-expanded="false"] ~ .collapsing { display: none; }
+body.ws .module-card > :is(.collapse, .collapsing) > .border { padding: 1.25rem 1.4rem !important; background: var(--ws-surface); border-color: var(--ws-line) !important; border-radius: calc(var(--ws-radius) * 1.2) !important; }
+body.ws .ws-module-name { margin: 0 0 1rem; font-family: var(--ws-mono); font-size: 1.25em; font-weight: var(--ws-head-weight); }
+body.ws .module-card .h5 { font-size: 0.95em; }
+body.ws .module-card .h5 strong { font-weight: var(--ws-head-weight); }
+body.ws .module-card .version-btn { min-width: 0; margin: 2px 4px 2px 0; padding: 0.15em 0.7em; border-radius: 999px; font-size: 0.86em; font-family: var(--ws-mono); }
+body.ws .module-card .version-btn:not(.active, :hover, :active) { color: var(--ws-link); border-color: currentColor; background: transparent; }
+body.ws .module-card pre { font-family: var(--ws-mono); font-size: 0.9em; }
+body.ws .ws-module-empty { display: none; }
+@media (max-width: 767.98px) {
+  body.ws .module-card > :is(.collapse, .collapsing) > .border { margin: 0.3rem 0 0.6rem; }
+}
+@media (min-width: 768px) {
+  body.ws #module_list { display: grid !important; grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); column-gap: 1.25rem; row-gap: 0 !important; align-items: start; }
+  body.ws .module-card:not(.d-none) { display: contents; }
+  body.ws .module-card > .btn { grid-column: 1; margin-bottom: 2px; }
+  /* The pane spans every row of the list; empty rows have no height, so it costs nothing. */
+  body.ws .module-card > :is(.collapse, .collapsing), body.ws .ws-module-empty { grid-column: 2; grid-row: 1 / span 5000; position: sticky; top: 1rem; }
+  body.ws #module_list:not(:has(.module-card:not(.d-none) > .btn[aria-expanded="true"])) > .ws-module-empty { display: block; padding: 2.5rem 1.4rem; text-align: center; color: var(--ws-muted); border: 1px dashed var(--ws-line-strong); border-radius: calc(var(--ws-radius) * 1.2); }
+  body.ws .module-card > .btn[aria-expanded="true"] ~ :is(.collapse, .collapsing) > .border { animation: ws-module-in 0.18s ease-out; }
+}
+@keyframes ws-module-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { body.ws .module-card .border { animation: none !important; } }
+
+/* ---- Page headings: left-aligned, no rule, on every page that uses .page-header ---- */
+body.ws .page-header { text-align: left !important; border: 0; margin: 0 0 1.1rem; padding: 0; }
+body.ws .page-header h1 { margin: 0; font-size: 1.6rem; }
+
+/* ---- Project Manager: project list ---- */
+body.ws .project-card { width: auto; }
+body.ws .row:has(> .project-card) { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.75rem; margin: 0; }
+body.ws .project-icon { width: auto; margin: 0; padding: 1.1rem 1.1rem 0.9rem; outline: 0 !important; border: 1px solid var(--ws-line); border-radius: calc(var(--ws-radius) * 1.2); background: var(--ws-surface); color: var(--ws-text) !important; text-decoration: none; transition: border-color 0.12s, box-shadow 0.12s; }
+body.ws .project-icon:hover, body.ws .project-icon:focus-visible { border-color: color-mix(in oklab, var(--ws-accent) 45%, var(--ws-line)); box-shadow: var(--ws-shadow); }
+body.ws .project-icon > .text-center { justify-content: flex-start !important; text-align: left !important; }
+body.ws .project-icon > .text-center > strong { display: flex; align-items: center; gap: 0.75rem; min-width: 0; font-weight: 600; }
+body.ws .project-icon .app-icon, body.ws .project-icon > .text-center i { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; font-size: 1.15rem; border-radius: var(--ws-radius); background: var(--ws-active-bg); color: var(--ws-active-fg) !important; }
+body.ws .project-icon .project-title { margin: 0; font-size: 1rem; font-weight: 600; max-width: none; color: var(--ws-text); }
+body.ws .project-icon > .row { --bs-gutter-x: 0.4rem; margin-top: 0.9rem; padding-top: 0.7rem; border-top: 1px solid var(--ws-line); }
+body.ws .project-icon > .row .btn { margin: 0 !important; padding: 0.2rem 0.5rem; font-size: 0.85em; font-weight: 500; background: transparent; border: 1px solid var(--ws-line); color: var(--ws-text); box-shadow: none; }
+body.ws .project-icon > .row .btn:hover { background: var(--ws-surface-2); }
+body.ws .project-icon > .row .btn-danger, body.ws .project-icon > .row .btn-warning { color: var(--ws-danger); }
+/* The create and import actions beside the list */
+body.ws .col-md-4:has(> .mt-5 > .thin-outline) > .mt-5 { margin-top: 0 !important; margin-bottom: 0.6rem; }
+body.ws .thin-outline { outline: 0 !important; padding: 0.6rem 0.9rem; border: 1px solid var(--ws-line) !important; border-radius: var(--ws-radius); background: var(--ws-surface) !important; color: var(--ws-text) !important; text-decoration: none; }
+body.ws .thin-outline:hover { background: var(--ws-active-bg) !important; color: var(--ws-active-fg) !important; }
+body.ws .thin-outline strong { font-weight: 600; }
+body.ws .thin-outline .button-icon { margin-left: 1rem; font-size: 1.1rem; color: var(--ws-muted); }
+
+/* ---- Project Manager: one project ---- */
+body.ws .row:has(> .page-header) { align-items: center; margin-bottom: 0.6rem; }
+body.ws .row:has(> .page-header) > .order-sm-1 { display: none !important; }
+body.ws .row:has(> .page-header) > .page-header { flex: 1 1 0; width: auto; margin: 0; }
+body.ws .row:has(> .page-header) > .page-header h1 { font-size: 1.6rem; }
+body.ws .row:has(> .page-header) > .order-3 { flex: 0 0 auto; width: auto; margin-top: 0 !important; }
+@media (min-width: 992px) {
+  body.ws .row:has(> #project_jobs_files_col) > .col-lg-2 { flex: 0 0 16rem; width: 16rem; }
+  body.ws .row:has(> #project_jobs_files_col) > #project_jobs_files_col { flex: 1 1 0; width: auto; min-width: 0; }
+}
+body.ws .list-group:has(> .list-toggler) { border: 1px solid var(--ws-line); border-radius: calc(var(--ws-radius) * 1.2) !important; background: var(--ws-surface) !important; overflow: hidden; }
+body.ws .list-group:has(> .list-toggler) .list-group-item { background: transparent !important; border-color: var(--ws-line); border-width: 0 0 1px; }
+body.ws .list-group:has(> .list-toggler) > .list-group-item:last-child { border-bottom: 0; }
+body.ws .list-toggler .lead { font-size: 1.02em; font-weight: var(--ws-head-weight) !important; }
+body.ws .list-toggler span::after { font-size: 0.7em; color: var(--ws-muted); line-height: 2; }
+body.ws .launcher-title { font-weight: 600; }
+body.ws .list-group-item > .row:not(.launcher-item) { --bs-gutter-x: 0.35rem; margin-top: 0.35rem; }
+body.ws .launcher-button { margin: 0; padding: 0.22rem 0.4rem; font-size: 0.85em; font-weight: 500; background: transparent; border: 1px solid var(--ws-line); color: var(--ws-text); box-shadow: none; }
+body.ws .launcher-button:hover { background: var(--ws-surface-2); border-color: var(--ws-line-strong); color: var(--ws-text); }
+body.ws .btn-success.launcher-button { background: var(--ws-accent); border-color: var(--ws-accent); color: var(--ws-accent-ink); font-weight: 600; }
+body.ws .btn-success.launcher-button:hover { background: var(--ws-accent-2); border-color: var(--ws-accent-2); color: var(--ws-accent-ink); }
+body.ws .btn-danger.launcher-button { color: var(--ws-danger); }
+body.ws .list-group-item.text-info { color: var(--ws-link) !important; font-weight: 600; }
+body.ws #project_jobs_files_col .border-2 { border: 1px solid var(--ws-line) !important; border-radius: calc(var(--ws-radius) * 1.2) !important; background: var(--ws-surface) !important; padding: 1.1rem 1.25rem !important; margin-bottom: 1rem !important; }
+body.ws #project_jobs_files_col h2.lead { justify-content: flex-start !important; margin: 0 0 0.6rem; padding: 0; font-size: 1.02em; font-weight: var(--ws-head-weight) !important; }
+body.ws #project_jobs_files_col h2.lead i { font-family: var(--ws-mono); font-style: normal; font-weight: 400; color: var(--ws-muted); }
+body.ws #project_jobs_files_col .row > h2.lead ~ h2.lead, body.ws #project_jobs_files_col .row + .row > h2.lead { margin-top: 1rem; }
+body.ws #directory_browser > hr { display: none; }
+body.ws .pill-box { justify-content: flex-start; flex-wrap: wrap; gap: 0.4rem; }
+body.ws .pill-box .job-pill { padding: 0; }
+body.ws .page-header h1 { color: var(--ws-text); }
+body.ws .row > .page-header { padding-inline: calc(var(--bs-gutter-x) * 0.5); }
+body.ws .row:has(> #project_jobs_files_col) > .mt-3 { margin-top: 0 !important; }
+body.ws #project_jobs_files_col { margin-inline: 0; padding-inline: 0; }
+body.ws #project_jobs_files_col .border-2 { margin-top: 0 !important; }
+body.ws #jobs_item .row { margin: 0; }
+body.ws #jobs_item h2.lead { padding: 0; }
+body.ws #project_directory > .lead { justify-content: flex-start !important; margin-bottom: 0.5rem; font-family: var(--ws-mono); font-size: 0.9em; font-weight: 400; color: var(--ws-muted); }
+body.ws #project_directory .table { --bs-table-bg: transparent; --bs-table-striped-bg: transparent; font-size: 0.93em; }
+
+/* ---- Project Manager: project form ---- */
+body.ws form:has(#product_icon_select) { max-width: 66rem; }
+body.ws form:has(#product_icon_select) > .card { border: 0; background: transparent; }
+body.ws form:has(#product_icon_select) .card-group { gap: 1rem; align-items: flex-start; }
+body.ws form:has(#product_icon_select) .card-group > .card { border: 1px solid var(--ws-line); border-radius: calc(var(--ws-radius) * 1.2) !important; }
+body.ws form:has(#product_icon_select) .card-group > .card:first-child { flex: 1.3 1 0; }
+body.ws form:has(#product_icon_select) .card-body { padding: 1.1rem 1.25rem; }
+body.ws form:has(#product_icon_select) > .card > br { display: none; }
+body.ws form:has(#product_icon_select) > .card > p { margin: 1rem 0 0; }
+body.ws .field:has(> #icon_picker_list) > p { margin: 0.75rem 0; text-align: left !important; }
+body.ws #product_icon { display: inline-grid; place-items: center; width: 3rem; height: 3rem; font-size: 1.4rem; border-radius: var(--ws-radius); background: var(--ws-active-bg); color: var(--ws-active-fg); }
+body.ws #icon_picker_list { max-height: 15.5em; margin: 0; padding-top: 0.6rem; border-top: 1px solid var(--ws-line); scrollbar-width: thin; scrollbar-color: var(--ws-line-strong) transparent; }
+body.ws #icon_picker_list li { width: 2.3em; height: 2.3em; margin: 0.1em; padding: 0; border-color: transparent; background: transparent; color: var(--ws-muted); box-shadow: none; }
+body.ws #icon_picker_list li i { font-size: 1.1em; }
+body.ws #icon_picker_list li:hover, body.ws #icon_picker_list li:focus-visible { background: var(--ws-active-bg); color: var(--ws-active-fg); }
+
+/* ---- Project Manager: launcher forms ---- */
+body.ws h1:has(~ form[action*="/launchers/"]) { margin-bottom: 0.9rem; font-size: 1.6rem; font-weight: var(--ws-head-weight); color: var(--ws-text); }
+body.ws form[action*="/launchers/"]:is([action$="/save"], [action$="/submit"]):has(> .d-grid) { max-width: 44rem; }
+body.ws form[action$="/submit"][action*="/launchers/"]:has(> .d-grid) { padding: 1.1rem 1.25rem; border: 1px solid var(--ws-line); border-radius: calc(var(--ws-radius) * 1.2); background: var(--ws-surface); }
+body.ws form[action*="/launchers/"] > .d-grid { display: flex !important; justify-content: flex-start; margin-top: 1rem; }
+body.ws form[action*="/launchers/"] > .d-grid > .btn { min-width: 8rem; }
+body.ws .editable-form-field { margin-top: 0.75rem; padding: 1rem 1.25rem; outline: 0; border: 1px solid var(--ws-line); border-radius: calc(var(--ws-radius) * 1.2); background: var(--ws-surface); transition: border-color 0.12s; }
+body.ws .editable-form-field:hover { outline: 0; border-color: var(--ws-line-strong); }
+body.ws .editable-form-field:has([data-field-edit-button][aria-expanded="true"]) { border-color: color-mix(in oklab, var(--ws-accent) 55%, var(--ws-line)); }
+body.ws .editable-form-field > .btn, body.ws #add_new_field_button { padding: 0.22rem 0.7rem; font-size: 0.85em; font-weight: 500; background: transparent; border: 1px solid var(--ws-line-strong); color: var(--ws-text); box-shadow: none; }
+body.ws .editable-form-field > .btn:hover, body.ws #add_new_field_button:hover { background: var(--ws-surface-2); }
+body.ws .editable-form-field > .btn-danger { border-color: var(--ws-line); color: var(--ws-danger); }
+body.ws .editable-form-field > [data-field-edit-button][aria-expanded="true"] { background: var(--ws-accent); border-color: var(--ws-accent); color: var(--ws-accent-ink); }
+body.ws #add_new_field_button { background: var(--ws-surface); padding: 0.375rem 0.75rem; font-size: 1em; }
+body.ws .editable-form-field .list-group-item { background: transparent; border-color: var(--ws-line); }
+body.ws .card:has(> .card-body > form[action$="/launchers"]) { max-width: 30rem; margin-inline: 0; }
+
+/* ---- Project Manager: job details ---- */
+body.ws #project_jobs_files_col .border-2:has(.job-pill) { position: relative; }
+body.ws .job-popup { left: 1.25rem; right: 1.25rem; width: auto; margin-top: 0.4rem; }
+body.ws .job-popup > .card { padding: 0.5rem 1rem 0.8rem; border-color: var(--ws-line-strong); box-shadow: var(--ws-shadow); }
+body.ws .job-popup .table { --bs-table-bg: transparent; font-size: 0.9em; border: 0; }
+body.ws .job-popup .table td { padding: 0.4rem 0; border-width: 0 0 1px; border-color: var(--ws-line); vertical-align: top; overflow-wrap: anywhere; }
+body.ws .job-popup .table tr:hover > * { background: transparent; }
+body.ws .job-popup .table td:first-child { width: 38%; padding-right: 0.75rem; }
+body.ws .job-popup .table td strong { font-weight: 500; color: var(--ws-muted); }
+body.ws .job-popup .btn { padding: 0.22rem 0.7rem; font-size: 0.85em; }
+
+/* ---- Project Manager: import pane ---- */
+body.ws #import-wrapper { padding: 0.6rem 0 0; background: transparent !important; text-align: left; }
+body.ws #import-wrapper .card { margin: 0 0 0.6rem !important; }
+body.ws #import-wrapper form > br { display: none; }
+body.ws #import-wrapper .card-body { padding: 0.9rem 1rem; }
+body.ws #import-wrapper .btn.mt-2 { padding: 0.22rem 0.7rem; font-size: 0.85em; font-weight: 500; background: transparent; border: 1px solid var(--ws-line-strong); color: var(--ws-text); }
+body.ws #import-wrapper .btn.mt-2:hover { background: var(--ws-surface-2); }
+body.ws #import-wrapper .project-icon { aspect-ratio: auto; border: 1px solid var(--ws-line) !important; background: var(--ws-surface) !important; }
+body.ws .card:has(> .card-body > form[action$="/launchers"]) { justify-self: start !important; margin-top: 0.5rem; }
+body.ws .editable-form-field .list-group .btn, body.ws .editable-form-field [data-new-field-action] { padding: 0.22rem 0.7rem; font-size: 0.85em; font-weight: 500; background: transparent; border: 1px solid var(--ws-line-strong); color: var(--ws-text); box-shadow: none; }
+body.ws .editable-form-field .list-group .btn:hover, body.ws .editable-form-field [data-new-field-action]:hover { background: var(--ws-surface-2); }
+body.ws .editable-form-field .list-group :is(.btn-warning, .btn-danger) { border-color: var(--ws-line); color: var(--ws-danger); }
+body.ws .editable-form-field [data-new-field-action="add"] { background: var(--ws-accent); border-color: var(--ws-accent); color: var(--ws-accent-ink); }
+body.ws .editable-form-field [data-new-field-action="add"]:hover { background: var(--ws-accent-2); }
+body.ws .job-popup .table > :not(caption) > * { border-width: 0; }
+/* Between laptop and wide screens the sidebar leaves too little room for jobs */
+/* and files side by side, so the jobs panel sits above the directory. */
+@media (min-width: 992px) and (max-width: 1499.98px) {
+  body.ws #project_jobs_files_col > .jobs-files-item { flex: 0 0 100%; width: 100%; max-width: 100%; }
+  body.ws .job-popup { right: auto; width: min(34rem, calc(100% - 2.5rem)); }
+}
+/* Job pills: stock turns the label black when a pill is hovered or open, */
+/* which is hard to read on the blue and green fills. Keep the light label */
+/* and mark the open pill with a ring instead. */
+body.ws .job-pill button.badge:not(.bg-warning) { --bs-success: rgb(66, 130, 66); --bs-success-rgb: 66, 130, 66; --bs-info: rgb(9, 128, 151); --bs-info-rgb: 9, 128, 151; }
+body.ws .job-pill button.badge:not(.bg-warning), body.ws .job-pill button.badge:not(.bg-warning):is(:hover, :focus-within) { color: #fff; }
+body.ws .job-pill button.badge:not(.collapsed) { box-shadow: 0 0 0 2px var(--ws-surface), 0 0 0 4px var(--ws-link); }
+
+/* ---- Narrow screens and high zoom ----
+   A table wider than the page scrolls inside its own panel, and pictures
+   shrink to fit, so the page itself does not scroll sideways. */
+body.ws .dt-container { overflow-x: auto; }
+body.ws #main_container img { max-width: 100%; object-fit: contain; }
+/* The host greys a sortable column heading on hover, which the muted heading
+   text cannot be read against. */
+body.ws table.dataTable > thead > tr > th:is(.dt-orderable-asc, .dt-orderable-desc):hover { background-color: var(--ws-surface-2); color: var(--ws-text); }
+body.ws .motd { overflow-wrap: anywhere; }
+
+/* Printing: the page content only. */
+@media print {
+  body.ws .ws-side, body.ws > header, .ws-palette, body.ws .ws-skip { display: none !important; }
+  body.ws { padding-inline-start: 0 !important; background: #fff; }
+}
+/* High-contrast modes drop background colours, so mark the current page and the
+   selected search result with an outline as well. */
+@media (forced-colors: active) {
+  body.ws .ws-side a[aria-current="page"], .ws-pal-list li[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+/* A subtitle sits on its own line under the link's title. */
+body.ws .ws-sub { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--ws-muted); font-size: 0.85em; font-weight: 400; }
+
+/* The current page and the highlighted search result are marked by a bar or a
+   ring as well as a tint, which on its own is too faint to see. */
+.ws-nav a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--ws-link); }
+.ws-pal-list li[aria-selected="true"] { outline: 2px solid var(--ws-link); outline-offset: -2px; }
+/* Keep a control that takes focus clear of the bar that stays at the top. */
+html:has(> body.ws) { scroll-padding-top: 4.5rem; }
+body.ws #main_container:focus { outline: none; }
+/* Name shown beside an icon-only sidebar link on hover and focus. */
+.ws-tip { position: fixed; z-index: 1090; transform: translateY(-50%); max-width: 18rem; padding: 0.3rem 0.6rem; border-radius: 6px;
+  background: var(--bs-body-color, #1d2733); color: var(--bs-body-bg, #fff); font-size: 0.875rem; font-weight: 500; line-height: 1.3; pointer-events: none; }
+.ws-tip[hidden] { display: none; }
+.ws-side-close { margin-inline-start: auto; }
+@media (forced-colors: active) { .ws-tip { border: 1px solid CanvasText; } }
+/* Collapsing to icons does not apply to the phone menu. */
+@media (max-width: 767.98px) { .ws-side-foot { display: none; } }
+/* The host's dark-mode switch keeps a finger-sized target in the top bar. */
+.ws-top #ood_dark_mode_toggle { min-width: 2rem; min-height: 2rem; display: inline-flex; align-items: center; justify-content: center; }

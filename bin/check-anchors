@@ -1,0 +1,24 @@
+#!/bin/sh
+# Check that the plugin recognises the dashboard layout of every Open OnDemand
+# release from 4.2 on, and of the main branch, in a checkout of OSC/ondemand.
+#   bin/check-anchors /path/to/ondemand
+set -eu
+SRC=${1:?usage: bin/check-anchors /path/to/ondemand}
+HERE=$(cd "$(dirname "$0")/.." && pwd)
+FILE=apps/dashboard/app/views/layouts/application.html.erb
+BRANCH=$(git -C "$SRC" rev-parse --verify -q origin/master >/dev/null && echo origin/master || echo master)
+fail=0
+OUT=$(mktemp)
+for ref in $(git -C "$SRC" tag -l 'v4.[2-9]*' 'v4.[1-9][0-9]*' 'v[5-9].*' 'v[1-9][0-9].*' --sort=v:refname) "$BRANCH"; do
+  if git -C "$SRC" show "$ref:$FILE" 2>/dev/null | ruby -I"$HERE/plugin/lib" -rood_sidebar/derived_layout -e '
+      src = STDIN.read
+      abort "no layout file" if src.empty?
+      OodSidebar::DerivedLayout.transform(src)
+      print OodSidebar::DerivedLayout.kind_of(src)' > "$OUT" 2>&1; then
+    echo "ok    $ref ($(cat "$OUT"))"
+  else
+    echo "FAIL  $ref: $(cat "$OUT" | tail -1)"; fail=1
+  fi
+done
+rm -f "$OUT"
+exit $fail

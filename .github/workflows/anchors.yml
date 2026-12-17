@@ -1,0 +1,23 @@
+# Checks that the plugin still recognises the dashboard layout of every Open
+# OnDemand release from 4.2 on, and of the main branch. A failure means a new
+# release changed the layout in a way the plugin does not know, and on that
+# release the plugin would switch itself off and leave the classic layout.
+name: layout check
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+permissions:
+  contents: read
+jobs:
+  anchors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - run: test/run-unit
+      - run: git clone --quiet --filter=blob:none https://github.com/OSC/ondemand.git /tmp/ondemand
+      - run: bin/check-anchors /tmp/ondemand

@@ -1,0 +1,33 @@
+# Site settings for ood-sidebar. Copy to /etc/ood/config/ondemand.d/ood_sidebar.yml
+# (owned by root). Every setting is optional; the values shown are the defaults.
+# Changes apply when a user's dashboard next restarts.
+ood_sidebar:
+  # false switches the plugin off for everyone without uninstalling it.
+  enabled: true
+
+  # The layout for people who have not chosen one: navbar (classic) or sidebar.
+  default_layout: navbar
+
+  # true gives everyone default_layout and hides the switch.
+  lock: false
+
+  # Whether pressing "/" opens the search. Ctrl+K / Cmd+K always does.
+  slash_shortcut: true
+
+  # The page footer in the sidebar layout:
+  #   auto  hide the stock footer (the sidebar already shows the version and
+  #         licence link) but keep a footer your site has customised
+  #   show  always show it
+  #   hide  always hide it
+  footer: auto
+
+# Optional: a link for people on the classic layout, in the Help menu.
+# Careful: help_menu is one list. If another file in ondemand.d sets help_menu,
+# add this entry there instead, because the later file replaces the earlier
+# one. The link is not shown on sites that set help_bar, or for profiles that
+# set their own help_menu. Use your dashboard's own path.
+#
+# help_menu:
+#   - title: "Layout"
+#     icon: "fas://columns"
+#     url: "/pun/sys/dashboard/settings/layout"

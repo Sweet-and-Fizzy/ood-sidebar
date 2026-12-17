@@ -1,0 +1,6 @@
+<%# Everything that replaces the classic header, in reading order: the skip link first. %>
+<a href="#main_container" class="skip-link ws-skip"><%= t('dashboard.skip_navigation') %></a>
+<%# The top bar comes first so the search is the second Tab stop, not the nineteenth. %>
+<%= render partial: 'ood_sidebar/topbar', locals: { layout_url: (ood_sidebar_layout_path if ood_sidebar_can_switch?), slash: ood_sidebar_slash? } %>
+<%= render partial: 'ood_sidebar/sidebar', locals: { mark_url: ood_sidebar_asset_url('mark.svg') } %>
+<%= render partial: 'ood_sidebar/palette', locals: { slash: ood_sidebar_slash? } %>
