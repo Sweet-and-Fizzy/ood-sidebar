@@ -8,6 +8,14 @@
 | Dark mode | Works on Open OnDemand's dark-mode branch, which is not in a release yet. Checked there with the dark theme on. |
 | 4.1 and older | Not supported. The plugin switches itself off on anything older than Rails 7.2. |
 
+## Not tested
+
+Other releases, more than one web node, SELinux, right-to-left languages,
+browsers other than Chromium, and a person listening with a screen reader
+([`screen-reader-test.md`](screen-reader-test.md) is the script for that).
+
+## What was run
+
 Everything was run against one Open OnDemand 4.2.5 container with the Slurm
 demo configuration, in Chromium.
 
@@ -19,20 +27,12 @@ demo configuration, in Chromium.
   menu parity with the classic bar, including pinned apps; geometry at
   desktop, tablet and phone widths; keyboard; axe; the accessibility tree;
   Project Manager end to end; install and uninstall.
-
-Three further runs:
-
+- Open OnDemand's own dashboard tests (852, from the v4.2.5 tag), with and
+  without the plugin loaded and everyone on the classic layout. No test
+  failed with the plugin that passed without it.
 - Dark mode: the settings, shell, keyboard, axe, accessibility-tree and
-  Project Manager checks were also run against Open OnDemand's dark-mode
-  branch (not yet in a release) with the dark theme on. The axe check
-  there sets aside one fault in the host's own dark-mode switch, which the
-  classic bar has too.
-- Module Browser: loaded with a 28-module list in both layouts; opening a
-  module, filtering and phone width were checked by hand, not by a script.
-- Open OnDemand's own dashboard tests (852, from the v4.2.5 tag) were run
-  with and without the plugin loaded, everyone on the classic layout. No
-  test failed with the plugin that passed without it.
+  Project Manager checks, against the dark-mode branch with the dark theme
+  on. The axe check there sets aside one fault in the host's own dark-mode
+  switch, which the classic bar has too.
 
-Not tested: other releases, more than one web node, SELinux, right-to-left
-languages, browsers other than Chromium, and a person listening with a screen reader
-([`screen-reader-test.md`](screen-reader-test.md) is the script for that).
+The Module Browser was checked by hand with a 28-module list, not by a script.

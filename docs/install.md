@@ -28,16 +28,16 @@ your clone and run `bin/install` again; to go back, check out the earlier
 version and run it again.
 
 Keep only one copy under `plugins/`. Open OnDemand loads every directory
-there whatever it is called, so do not leave a backup copy beside it. (A
-second copy of this plugin is detected and ignored, but other plugins may not
-be so forgiving.)
+there whatever it is called, so do not leave a backup copy beside it.
 
-`--public-root` is for sites whose public files are served from elsewhere.
-`--config-root` exists for testing: Open OnDemand reads plugins from
-`/etc/ood/config/plugins` unless your site has moved it.
+The stylesheet and script are fetched from `<public_url>/ood-sidebar/`. If
+your site changed `public_url` (or `OOD_PUBLIC_URL`), give `--public-root` the
+directory that URL serves.
 
 On SELinux systems, check the copied files have the same context as their
 neighbours (`ls -Z`, `restorecon -R`). This has not been tested.
+
+## Restart the dashboards
 
 Each dashboard picks the plugin up when that user's web server next starts:
 
@@ -47,20 +47,18 @@ Each dashboard picks the plugin up when that user's web server next starts:
 - Adding `--force` restarts everyone's at once, which interrupts open shells
   and file transfers. Use a maintenance window.
 
-After an upgrade or an uninstall, a dashboard that has not restarted keeps the
-page markup it started with.
+The same applies after an upgrade or an uninstall: a dashboard that has not
+restarted keeps the page markup it started with.
 
-To confirm it is working, sign in as a test user, open the Layout page
-(`<dashboard>/settings/layout`), and look for `ood-sidebar: 0.1.0 ready` in that user's
-`/var/log/ondemand-nginx/<user>/error.log`. The same line lists the settings
-in effect.
+## Check it is working
 
-The stylesheet and script are fetched from `<public_url>/ood-sidebar/`. If
-your site changed `public_url` (or `OOD_PUBLIC_URL`), give `--public-root` the
-directory that URL serves.
+Sign in as a test user, open the Layout page
+(`<dashboard>/settings/layout`), and look for `ood-sidebar: 0.1.0 ready` in
+that user's `/var/log/ondemand-nginx/<user>/error.log`. The same line lists
+the settings in effect.
 
-After installing, nothing changes for anyone until they choose the sidebar, or
-you make it the default.
+Nothing changes for anyone until they choose the sidebar, or you make it the
+default.
 
 ## Configure
 
@@ -77,39 +75,26 @@ restarts.
 | `slash_shortcut` | `true` | Whether `/` opens the search. Ctrl+K / Cmd+K always does. |
 | `footer` | `auto` | `auto` hides the stock footer but keeps one your site has customised; `show`; `hide`. |
 
-All of these sit under one `ood_sidebar:` key. A missing value takes its
-default. A misspelt setting or a value that is not understood also falls back
-to the default, and is reported in the dashboard log at start-up
+All of these sit under one `ood_sidebar:` key. A missing, misspelt or
+unrecognised value falls back to its default, and anything not understood is
+reported in the dashboard log at start-up
 (`ood-sidebar: site configuration: ...`).
 
-People can turn the `/` shortcut off for themselves, from a link in the search
-dialog. `default_layout` applies to the whole site; it is
-not set per profile.
+`default_layout` applies to the whole site; it is not set per profile. People
+can turn the `/` shortcut off for themselves, from a link in the search
+dialog.
 
 If your site sets `brand_bg_color`, the sidebar uses it as its accent colour
 when it is readable both under white text and as link text on the page
-background (a contrast of 4.5:1 for each), and its own teal
-otherwise.
+background (a contrast of 4.5:1 for each), and its own teal otherwise.
 
-## How people switch
+## Giving people the switch
 
-The Layout page: `<dashboard>/settings/layout`, for example
-`https://ondemand.example.edu/pun/sys/dashboard/settings/layout`.
-
-- In the sidebar layout there is a "Layout" link in the top bar.
-- In the classic layout there is no link unless you add one. The example
-  configuration file has a Help-menu entry you can uncomment, with the caveats
-  that apply.
-
-When you announce it, give people the address of the Layout page. It is also
-the way back for anyone who wants the classic bar again.
-
-The choice is saved in the user's own dashboard settings file
-(`ood_sidebar_layout`), so it follows them between browsers.
-
-The Layout page is always drawn in the classic layout and does not use the
-plugin's script, so it is also the way back if the sidebar ever misbehaves for
-someone.
+The Layout page is at `<dashboard>/settings/layout`, for example
+`https://ondemand.example.edu/pun/sys/dashboard/settings/layout`. The sidebar
+layout links to it from the top bar. The classic layout has no link unless you
+add one: the example configuration file has a Help-menu entry you can
+uncomment, with the caveats that apply.
 
 ## Uninstall
 
