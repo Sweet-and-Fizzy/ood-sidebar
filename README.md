@@ -6,7 +6,9 @@ bar and the sidebar, and the site chooses the default. No Open OnDemand file
 is changed; at run time the plugin adds one page (`settings/layout`) and its
 own templates.
 
-![A 30-second tour: choosing the sidebar, moving between pages, searching, collapsing to icons, and the phone menu](docs/tour.gif)
+[![A 45-second tour: switching to the sidebar, the restyled Project Manager, Module Browser and System Status pages, searching, collapsing to icons, the phone menu, and dark mode](docs/tour.gif)](docs/tour.mp4)
+
+Select the tour to watch it as a sharper video.
 
 | Classic | Sidebar |
 |---|---|
