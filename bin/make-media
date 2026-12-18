@@ -1,11 +1,43 @@
 #!/bin/sh
 # Rebuild the README's screenshots and tour from the local test container.
+# Writes docs/*.png, docs/tour.mp4 and docs/tour.gif.
 # docs/dark.png is not rebuilt here: it was taken by hand on a dark-mode host.
-# Needs the end-to-end test set-up (see test/e2e) and ffmpeg.
+# Needs the end-to-end test set-up (see test/e2e), ffmpeg and python3.
+#
+# The dark-mode scene needs a second host that has dark mode. Name it with
+# TOUR_DARK_BASE and TOUR_DARK_CONTAINER (test/e2e/.env.local is read); without
+# them the tour ends after the phone scene.
 set -eu
 cd "$(dirname "$0")/.."
-test/e2e/run tour.mjs
-ffmpeg -y -v error -i test/e2e/shots/tour.webm \
-  -vf "fps=10,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" \
+[ -f test/e2e/.env.local ] && . test/e2e/.env.local
+S=test/e2e/shots
+scenes="main phone"
+[ -n "${TOUR_DARK_BASE:-}" ] && [ -n "${TOUR_DARK_CONTAINER:-}" ] && scenes="$scenes dark"
+# TOUR_KEEP=1 joins the scenes already recorded instead of recording again.
+if [ -z "${TOUR_KEEP:-}" ]; then
+  for s in $scenes; do
+    if [ "$s" = dark ]; then
+      TOUR_SCENE=dark OOD_BASE="$TOUR_DARK_BASE" OOD_SIDEBAR_CONTAINER="$TOUR_DARK_CONTAINER" test/e2e/run tour.mjs
+    else
+      TOUR_SCENE=$s test/e2e/run tour.mjs
+    fi
+  done
+fi
+
+# Trim each scene's lead-in, put the phone scene in the middle of a full-size
+# frame, and join them.
+inputs=""; filter=""; labels=""; n=0
+for s in $scenes; do
+  cut=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['cut'])" "$S/tour-$s.json")
+  inputs="$inputs -ss $cut -i $S/tour-$s.webm"
+  filter="${filter}[$n:v]fps=25,scale=-2:750,pad=1200:750:(ow-iw)/2:0:color=0xdfe5ec,setsar=1[v$n];"
+  labels="${labels}[v$n]"
+  n=$((n + 1))
+done
+# shellcheck disable=SC2086
+ffmpeg -y -v error $inputs -filter_complex "${filter}${labels}concat=n=$n:v=1:a=0[out]" -map "[out]" \
+  -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p -movflags +faststart -an docs/tour.mp4
+ffmpeg -y -v error -i docs/tour.mp4 \
+  -vf "fps=8,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" \
   docs/tour.gif
-ls -l docs/tour.gif docs/*.png
+ls -l docs/tour.mp4 docs/tour.gif docs/*.png
